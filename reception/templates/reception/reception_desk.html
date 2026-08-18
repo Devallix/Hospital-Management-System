@@ -1,0 +1,234 @@
+{% extends 'admin_layout.html' %}
+
+{% block title %}Reception Desk - Hospital HMS{% endblock %}
+
+{% block breadcrumb %}
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="{% url 'dashboard' %}">Dashboard</a></li>
+        <li class="breadcrumb-item active">Reception Desk</li>
+    </ol>
+</nav>
+{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h4 class="mb-0"><i class="bi bi-front me-2"></i>Reception Desk</h4>
+    <div class="btn-group">
+        <a href="{% url 'walkin_create' %}" class="btn btn-warning">
+            <i class="bi bi-person-plus me-1"></i>New Walk-In
+        </a>
+        <a href="{% url 'admission_create' %}" class="btn btn-primary">
+            <i class="bi bi-hospital me-1"></i>New Admission
+        </a>
+    </div>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-3">
+        <div class="card stat-card border-0 shadow-sm">
+            <div class="card-body">
+                <div class="d-flex align-items-center">
+                    <div class="flex-shrink-0 me-3">
+                        <div class="bg-success bg-opacity-10 rounded-circle p-3">
+                            <i class="bi bi-hospital text-success fs-4"></i>
+                        </div>
+                    </div>
+                    <div>
+                        <h6 class="text-muted mb-1">Active Admissions</h6>
+                        <h3 class="mb-0">{{ total_active_admissions }}</h3>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card stat-card border-0 shadow-sm">
+            <div class="card-body">
+                <div class="d-flex align-items-center">
+                    <div class="flex-shrink-0 me-3">
+                        <div class="bg-warning bg-opacity-10 rounded-circle p-3">
+                            <i class="bi bi-person-dash text-warning fs-4"></i>
+                        </div>
+                    </div>
+                    <div>
+                        <h6 class="text-muted mb-1">Waiting Walk-Ins</h6>
+                        <h3 class="mb-0">{{ total_waiting_walkins }}</h3>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card stat-card border-0 shadow-sm">
+            <div class="card-body">
+                <div class="d-flex align-items-center">
+                    <div class="flex-shrink-0 me-3">
+                        <div class="bg-primary bg-opacity-10 rounded-circle p-3">
+                            <i class="bi bi-plus-circle text-primary fs-4"></i>
+                        </div>
+                    </div>
+                    <div>
+                        <h6 class="text-muted mb-1">Today's Admissions</h6>
+                        <h3 class="mb-0">{{ today_admissions }}</h3>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card stat-card border-0 shadow-sm">
+            <div class="card-body">
+                <div class="d-flex align-items-center">
+                    <div class="flex-shrink-0 me-3">
+                        <div class="bg-info bg-opacity-10 rounded-circle p-3">
+                            <i class="bi bi-box-arrow-right text-info fs-4"></i>
+                        </div>
+                    </div>
+                    <div>
+                        <h6 class="text-muted mb-1">Today's Discharges</h6>
+                        <h3 class="mb-0">{{ today_discharged }}</h3>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-6">
+        <div class="card border-0 shadow-sm mb-4">
+            <div class="card-header bg-white border-bottom d-flex justify-content-between align-items-center">
+                <h6 class="mb-0"><i class="bi bi-person-dash me-2 text-warning"></i>Walk-In Queue</h6>
+                <a href="{% url 'walkin_list' %}" class="btn btn-sm btn-outline-primary">View All</a>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-card mb-0">
+                        <thead>
+                            <tr>
+                                <th>Name</th>
+                                <th>Purpose</th>
+                                <th>Phone</th>
+                                <th class="text-center">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for walkin in waiting_walkins %}
+                            <tr>
+                                <td><span class="fw-bold">{{ walkin.name }}</span></td>
+                                <td>{{ walkin.purpose|truncatewords:5 }}</td>
+                                <td>{{ walkin.phone|default:"-" }}</td>
+                                <td class="text-center">
+                                    <a href="{% url 'walkin_edit' walkin.pk %}" class="btn btn-sm btn-outline-primary">
+                                        <i class="bi bi-pencil"></i>
+                                    </a>
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="4" class="text-center py-3 text-muted">
+                                    <i class="bi bi-check-circle d-block mb-1 fs-4"></i>
+                                    No walk-ins waiting
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white border-bottom d-flex justify-content-between align-items-center">
+                <h6 class="mb-0"><i class="bi bi-hourglass-split me-2 text-info"></i>In Progress</h6>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-card mb-0">
+                        <thead>
+                            <tr>
+                                <th>Name</th>
+                                <th>Purpose</th>
+                                <th>Assigned To</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for walkin in in_progress_walkins %}
+                            <tr>
+                                <td><span class="fw-bold">{{ walkin.name }}</span></td>
+                                <td>{{ walkin.purpose|truncatewords:5 }}</td>
+                                <td>{{ walkin.assigned_to|default:"-" }}</td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="3" class="text-center py-3 text-muted">
+                                    <i class="bi bi-check-circle d-block mb-1 fs-4"></i>
+                                    No walk-ins in progress
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-6">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white border-bottom d-flex justify-content-between align-items-center">
+                <h6 class="mb-0"><i class="bi bi-hospital me-2 text-success"></i>Active Admissions</h6>
+                <a href="{% url 'admission_list' %}" class="btn btn-sm btn-outline-primary">View All</a>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-card mb-0">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>Patient</th>
+                                <th>Room</th>
+                                <th>Doctor</th>
+                                <th>Type</th>
+                                <th class="text-center">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for admission in active_admissions %}
+                            <tr>
+                                <td><span class="fw-bold">#{{ admission.pk }}</span></td>
+                                <td>{{ admission.patient }}</td>
+                                <td>{{ admission.room|default:"-" }}</td>
+                                <td>{{ admission.admitting_doctor|default:"-" }}</td>
+                                <td><span class="badge {{ admission.admission_type_badge_class }}">{{ admission.get_admission_type_display }}</span></td>
+                                <td class="text-center">
+                                    <div class="btn-group btn-group-sm">
+                                        <a href="{% url 'admission_detail' admission.pk %}" class="btn btn-outline-primary" title="View">
+                                            <i class="bi bi-eye"></i>
+                                        </a>
+                                        <form method="post" action="{% url 'admission_discharge' admission.pk %}" class="d-inline">
+                                            {% csrf_token %}
+                                            <button type="submit" class="btn btn-sm btn-outline-danger" title="Discharge" onclick="return confirm('Are you sure you want to discharge this patient?')">
+                                                <i class="bi bi-box-arrow-right"></i>
+                                            </button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="6" class="text-center py-3 text-muted">
+                                    <i class="bi bi-check-circle d-block mb-1 fs-4"></i>
+                                    No active admissions
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

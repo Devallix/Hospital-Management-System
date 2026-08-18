@@ -1,0 +1,164 @@
+{% extends 'admin_layout.html' %}
+
+{% block title %}{{ staff_member.user_profile.full_name }} - Hospital HMS{% endblock %}
+
+{% block breadcrumb %}
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="{% url 'dashboard' %}">Dashboard</a></li>
+        <li class="breadcrumb-item"><a href="{% url 'staff_list' %}">Staff</a></li>
+        <li class="breadcrumb-item active">{{ staff_member.user_profile.full_name }}</li>
+    </ol>
+</nav>
+{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h4 class="mb-0">
+        <i class="bi bi-person-lines-fill me-2"></i>{{ staff_member.user_profile.full_name }}
+        {% if staff_member.is_active %}
+        <span class="badge bg-success ms-2">Active</span>
+        {% else %}
+        <span class="badge bg-secondary ms-2">Inactive</span>
+        {% endif %}
+    </h4>
+    <div class="d-flex gap-2">
+        <a href="{% url 'staff_edit' staff_member.pk %}" class="btn btn-primary">
+            <i class="bi bi-pencil me-1"></i>Edit
+        </a>
+        <a href="{% url 'staff_list' %}" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left me-1"></i>Back
+        </a>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-8">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white py-3">
+                <h5 class="mb-0"><i class="bi bi-person-vcard me-2"></i>Staff Details</h5>
+            </div>
+            <div class="card-body">
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label class="text-muted small">Full Name</label>
+                        <p class="fw-semibold mb-0">{{ staff_member.user_profile.full_name }}</p>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="text-muted small">Email</label>
+                        <p class="mb-0">{{ staff_member.user_profile.user.email|default:"-" }}</p>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="text-muted small">Phone</label>
+                        <p class="mb-0">{{ staff_member.user_profile.phone|default:"-" }}</p>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="text-muted small">Role</label>
+                        <p class="mb-0"><span class="badge bg-primary">{{ staff_member.user_profile.get_role_display }}</span></p>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="text-muted small">Designation</label>
+                        <p class="mb-0">{{ staff_member.designation }}</p>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="text-muted small">Department</label>
+                        <p class="mb-0">{% if staff_member.department %}{{ staff_member.department.name }}{% else %}-{% endif %}</p>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="text-muted small">Salary</label>
+                        <p class="mb-0">${{ staff_member.salary }}</p>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="text-muted small">Shift</label>
+                        <p class="mb-0"><span class="badge {{ staff_member.shift_badge_class }}">{{ staff_member.get_shift_display }}</span></p>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="text-muted small">Joining Date</label>
+                        <p class="mb-0">{{ staff_member.joining_date|date:"M d, Y" }}</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card border-0 shadow-sm mt-4">
+            <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+                <h5 class="mb-0"><i class="bi bi-calendar-x me-2"></i>Leave History</h5>
+                <a href="{% url 'leave_create' %}" class="btn btn-sm btn-primary">
+                    <i class="bi bi-plus-circle me-1"></i>Request Leave
+                </a>
+            </div>
+            <div class="card-body">
+                {% if leaves %}
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th>Type</th>
+                                <th>From</th>
+                                <th>To</th>
+                                <th>Days</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for leave in leaves %}
+                            <tr>
+                                <td>{{ leave.leave_type }}</td>
+                                <td>{{ leave.start_date|date:"M d, Y" }}</td>
+                                <td>{{ leave.end_date|date:"M d, Y" }}</td>
+                                <td>{{ leave.duration_days }}</td>
+                                <td><span class="badge {{ leave.status_badge_class }}">{{ leave.get_status_display }}</span></td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="text-center py-4 text-muted">
+                    <i class="bi bi-calendar-x fs-1 d-block mb-2"></i>
+                    <p>No leave records found.</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white py-3">
+                <h5 class="mb-0"><i class="bi bi-pie-chart me-2"></i>Leave Summary</h5>
+            </div>
+            <div class="card-body">
+                <div class="d-flex justify-content-between mb-3">
+                    <span>Total Requests</span>
+                    <span class="fw-semibold">{{ leaves|length }}</span>
+                </div>
+                <div class="d-flex justify-content-between mb-3">
+                    <span class="text-warning">Pending</span>
+                    <span class="fw-semibold text-warning">{{ pending_leaves }}</span>
+                </div>
+                <div class="d-flex justify-content-between mb-3">
+                    <span class="text-success">Approved</span>
+                    <span class="fw-semibold text-success">{{ approved_leaves }}</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="card border-0 shadow-sm mt-4">
+            <div class="card-header bg-white py-3">
+                <h5 class="mb-0"><i class="bi bi-info-circle me-2"></i>Quick Info</h5>
+            </div>
+            <div class="card-body">
+                <div class="d-flex justify-content-between mb-2">
+                    <span class="text-muted">Username</span>
+                    <span>{{ staff_member.user_profile.user.username }}</span>
+                </div>
+                <div class="d-flex justify-content-between mb-2">
+                    <span class="text-muted">Profile</span>
+                    <span>{{ staff_member.user_profile.get_role_display }}</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

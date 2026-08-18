@@ -1,0 +1,78 @@
+{% extends 'admin_layout.html' %}
+
+{% block title %}{{ title }} - Hospital HMS{% endblock %}
+
+{% block breadcrumb %}
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="{% url 'dashboard' %}">Dashboard</a></li>
+        <li class="breadcrumb-item"><a href="{% url 'reception_desk' %}">Reception</a></li>
+        <li class="breadcrumb-item"><a href="{% url 'walkin_list' %}">Walk-Ins</a></li>
+        <li class="breadcrumb-item active">{{ title }}</li>
+    </ol>
+</nav>
+{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h4 class="mb-0"><i class="bi bi-person-walking me-2"></i>{{ title }}</h4>
+    <a href="{% url 'walkin_list' %}" class="btn btn-outline-secondary">
+        <i class="bi bi-arrow-left me-1"></i>Back
+    </a>
+</div>
+
+<div class="row">
+    <div class="col-lg-8">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body">
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label">Full Name <span class="text-danger">*</span></label>
+                            {{ form.name }}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Phone</label>
+                            {{ form.phone }}
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label">Purpose of Visit <span class="text-danger">*</span></label>
+                            {{ form.purpose }}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Assign to Doctor</label>
+                            {{ form.assigned_to }}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Status</label>
+                            {{ form.status }}
+                        </div>
+                        <div class="col-12">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="bi bi-check-circle me-1"></i>{% if walkin %}Update Walk-In{% else %}Register Walk-In{% endif %}
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white border-bottom">
+                <h6 class="mb-0"><i class="bi bi-info-circle me-2"></i>Tips</h6>
+            </div>
+            <div class="card-body">
+                <ul class="list-unstyled mb-0">
+                    <li class="mb-2"><i class="bi bi-check-circle text-success me-2"></i>Enter visitor's full name</li>
+                    <li class="mb-2"><i class="bi bi-check-circle text-success me-2"></i>Record the purpose of the visit</li>
+                    <li class="mb-2"><i class="bi bi-check-circle text-success me-2"></i>Assign to a doctor if needed</li>
+                    <li><i class="bi bi-check-circle text-success me-2"></i>Update status as visit progresses</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

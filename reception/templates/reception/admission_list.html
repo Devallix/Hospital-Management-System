@@ -1,0 +1,162 @@
+{% extends 'admin_layout.html' %}
+
+{% block title %}Admissions - Hospital HMS{% endblock %}
+
+{% block breadcrumb %}
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="{% url 'dashboard' %}">Dashboard</a></li>
+        <li class="breadcrumb-item"><a href="{% url 'reception_desk' %}">Reception</a></li>
+        <li class="breadcrumb-item active">Admissions</li>
+    </ol>
+</nav>
+{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h4 class="mb-0"><i class="bi bi-hospital me-2"></i>Admissions</h4>
+    <a href="{% url 'admission_create' %}" class="btn btn-primary">
+        <i class="bi bi-plus-circle me-1"></i>New Admission
+    </a>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-4">
+        <div class="card stat-card border-0 shadow-sm">
+            <div class="card-body">
+                <div class="d-flex align-items-center">
+                    <div class="flex-shrink-0 me-3">
+                        <div class="bg-primary bg-opacity-10 rounded-circle p-3">
+                            <i class="bi bi-hospital text-primary fs-4"></i>
+                        </div>
+                    </div>
+                    <div>
+                        <h6 class="text-muted mb-1">Total Admissions</h6>
+                        <h3 class="mb-0">{{ total_admissions }}</h3>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card stat-card border-0 shadow-sm">
+            <div class="card-body">
+                <div class="d-flex align-items-center">
+                    <div class="flex-shrink-0 me-3">
+                        <div class="bg-success bg-opacity-10 rounded-circle p-3">
+                            <i class="bi bi-person-check text-success fs-4"></i>
+                        </div>
+                    </div>
+                    <div>
+                        <h6 class="text-muted mb-1">Currently Admitted</h6>
+                        <h3 class="mb-0">{{ active_admissions }}</h3>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card stat-card border-0 shadow-sm">
+            <div class="card-body">
+                <div class="d-flex align-items-center">
+                    <div class="flex-shrink-0 me-3">
+                        <div class="bg-secondary bg-opacity-10 rounded-circle p-3">
+                            <i class="bi bi-box-arrow-right text-secondary fs-4"></i>
+                        </div>
+                    </div>
+                    <div>
+                        <h6 class="text-muted mb-1">Discharged</h6>
+                        <h3 class="mb-0">{{ discharged_count }}</h3>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm mb-4">
+    <div class="card-body">
+        <form method="get" class="row g-3">
+            <div class="col-md-4">
+                <div class="input-group">
+                    <span class="input-group-text"><i class="bi bi-search"></i></span>
+                    <input type="text" name="search" class="form-control" placeholder="Search by patient name..." value="{{ search }}">
+                </div>
+            </div>
+            <div class="col-md-3">
+                <select name="status" class="form-select">
+                    <option value="">All Statuses</option>
+                    <option value="admitted" {% if status_filter == 'admitted' %}selected{% endif %}>Admitted</option>
+                    <option value="discharged" {% if status_filter == 'discharged' %}selected{% endif %}>Discharged</option>
+                    <option value="transferred" {% if status_filter == 'transferred' %}selected{% endif %}>Transferred</option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <button type="submit" class="btn btn-outline-primary w-100">
+                    <i class="bi bi-funnel me-1"></i>Filter
+                </button>
+            </div>
+            <div class="col-md-2">
+                <a href="{% url 'admission_list' %}" class="btn btn-outline-secondary w-100">
+                    <i class="bi bi-x-circle me-1"></i>Clear
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-card mb-0">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Patient</th>
+                        <th>Room</th>
+                        <th>Doctor</th>
+                        <th>Type</th>
+                        <th class="text-center">Status</th>
+                        <th>Admission Date</th>
+                        <th class="text-center">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for admission in admissions %}
+                    <tr>
+                        <td><span class="fw-bold">#{{ admission.pk }}</span></td>
+                        <td>{{ admission.patient }}</td>
+                        <td>{{ admission.room|default:"-" }}</td>
+                        <td>{{ admission.admitting_doctor|default:"-" }}</td>
+                        <td><span class="badge {{ admission.admission_type_badge_class }}">{{ admission.get_admission_type_display }}</span></td>
+                        <td class="text-center">
+                            <span class="badge {{ admission.status_badge_class }}">{{ admission.get_status_display }}</span>
+                        </td>
+                        <td>{{ admission.admission_date|date:"M d, Y H:i" }}</td>
+                        <td class="text-center">
+                            <div class="btn-group btn-group-sm">
+                                <a href="{% url 'admission_detail' admission.pk %}" class="btn btn-outline-primary" title="View">
+                                    <i class="bi bi-eye"></i>
+                                </a>
+                                {% if admission.status == 'admitted' %}
+                                <a href="{% url 'admission_discharge' admission.pk %}" class="btn btn-outline-danger" title="Discharge">
+                                    <i class="bi bi-box-arrow-right"></i>
+                                </a>
+                                {% endif %}
+                            </div>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="8" class="text-center py-4">
+                            <i class="bi bi-hospital fs-1 text-muted d-block mb-2"></i>
+                            <p class="text-muted mb-0">No admissions found</p>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

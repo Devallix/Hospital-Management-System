@@ -1,0 +1,165 @@
+{% extends 'admin_layout.html' %}
+
+{% block title %}{{ item.name }} - Hospital HMS{% endblock %}
+
+{% block breadcrumb %}
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="{% url 'dashboard' %}">Dashboard</a></li>
+        <li class="breadcrumb-item"><a href="{% url 'inventory_list' %}">Inventory</a></li>
+        <li class="breadcrumb-item active">{{ item.name }}</li>
+    </ol>
+</nav>
+{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h4 class="mb-0">
+        <i class="bi bi-box-seam me-2"></i>{{ item.name }}
+        <span class="badge {{ item.stock_status_badge }} ms-2">{{ item.stock_status_text }}</span>
+    </h4>
+    <div class="btn-group">
+        <a href="{% url 'inventory_list' %}" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left me-1"></i>Back
+        </a>
+        <a href="{% url 'inventory_edit' item.pk %}" class="btn btn-outline-warning">
+            <i class="bi bi-pencil me-1"></i>Edit
+        </a>
+        <a href="{% url 'transaction_create' %}" class="btn btn-success">
+            <i class="bi bi-arrow-left-right me-1"></i>New Transaction
+        </a>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-lg-8">
+        <div class="card border-0 shadow-sm mb-4">
+            <div class="card-header bg-white border-bottom">
+                <h6 class="mb-0"><i class="bi bi-info-circle me-2"></i>Item Information</h6>
+            </div>
+            <div class="card-body">
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label class="form-label text-muted">Name</label>
+                        <p class="mb-0 fw-bold">{{ item.name }}</p>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label text-muted">Category</label>
+                        <p class="mb-0">{{ item.category|default:"-" }}</p>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label text-muted">Supplier</label>
+                        <p class="mb-0">{{ item.supplier|default:"-" }}</p>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label text-muted">Location</label>
+                        <p class="mb-0">{{ item.location|default:"-" }}</p>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label text-muted">Unit Price</label>
+                        <p class="mb-0 fw-bold">{{ item.unit_price|floatformat:2 }}</p>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label text-muted">Reorder Level</label>
+                        <p class="mb-0">{{ item.reorder_level }}</p>
+                    </div>
+                    {% if item.description %}
+                    <div class="col-12">
+                        <label class="form-label text-muted">Description</label>
+                        <p class="mb-0">{{ item.description }}</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white border-bottom">
+                <h6 class="mb-0"><i class="bi bi-clock-history me-2"></i>Recent Transactions</h6>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-card mb-0">
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Type</th>
+                                <th class="text-center">Quantity</th>
+                                <th>Reference</th>
+                                <th>By</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for transaction in transactions %}
+                            <tr>
+                                <td>{{ transaction.created_at|date:"M d, Y H:i" }}</td>
+                                <td>
+                                    {% if transaction.transaction_type == 'in' %}
+                                    <span class="badge bg-success">Stock In</span>
+                                    {% elif transaction.transaction_type == 'out' %}
+                                    <span class="badge bg-danger">Stock Out</span>
+                                    {% else %}
+                                    <span class="badge bg-info">Adjustment</span>
+                                    {% endif %}
+                                </td>
+                                <td class="text-center">
+                                    {% if transaction.transaction_type == 'in' %}+{% elif transaction.transaction_type == 'out' %}-{% endif %}{{ transaction.quantity }}
+                                </td>
+                                <td>{{ transaction.reference|default:"-" }}</td>
+                                <td>{{ transaction.created_by|default:"-" }}</td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="5" class="text-center py-3">No transactions recorded</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="card border-0 shadow-sm mb-4">
+            <div class="card-header bg-white border-bottom">
+                <h6 class="mb-0"><i class="bi bi-box-seam me-2"></i>Stock Information</h6>
+            </div>
+            <div class="card-body">
+                <div class="text-center mb-4">
+                    <div class="bg-{{ item.stock_status_badge }} bg-opacity-10 rounded-circle d-inline-flex p-4">
+                        <span class="fs-1 fw-bold text-{{ item.stock_status_badge }}">{{ item.quantity }}</span>
+                    </div>
+                    <p class="text-muted mt-2 mb-0">Units in Stock</p>
+                </div>
+                <div class="d-flex justify-content-between mb-2">
+                    <span>Reorder Level:</span>
+                    <span>{{ item.reorder_level }}</span>
+                </div>
+                <div class="d-flex justify-content-between mb-2">
+                    <span>Unit Price:</span>
+                    <strong>{{ item.unit_price|floatformat:2 }}</strong>
+                </div>
+                <div class="d-flex justify-content-between">
+                    <span>Total Value:</span>
+                    <strong class="text-success">{{ item.stock_value|floatformat:2 }}</strong>
+                </div>
+            </div>
+        </div>
+
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white border-bottom">
+                <h6 class="mb-0"><i class="bi bi-lightning me-2"></i>Quick Actions</h6>
+            </div>
+            <div class="card-body">
+                <a href="{% url 'transaction_create' %}" class="btn btn-success w-100 mb-2">
+                    <i class="bi bi-arrow-left-right me-1"></i>Record Transaction
+                </a>
+                <a href="{% url 'inventory_edit' item.pk %}" class="btn btn-outline-warning w-100">
+                    <i class="bi bi-pencil me-1"></i>Edit Details
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

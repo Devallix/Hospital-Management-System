@@ -1,0 +1,185 @@
+{% extends 'admin_layout.html' %}
+
+{% block title %}Lab Order #{{ order.pk }} - Hospital HMS{% endblock %}
+
+{% block breadcrumb %}
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="{% url 'dashboard' %}">Dashboard</a></li>
+        <li class="breadcrumb-item"><a href="{% url 'lab_order_list' %}">Lab Orders</a></li>
+        <li class="breadcrumb-item active">Order #{{ order.pk }}</li>
+    </ol>
+</nav>
+{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h4 class="mb-0">
+        <i class="bi bi-microscope me-2"></i>Lab Order #{{ order.pk }}
+        <span class="badge {{ order.status_badge_class }} ms-2">{{ order.get_status_display }}</span>
+    </h4>
+    <div class="btn-group">
+        <a href="{% url 'lab_order_list' %}" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left me-1"></i>Back
+        </a>
+        <a href="{% url 'lab_report_create' order_pk=order.pk %}" class="btn btn-success">
+            <i class="bi bi-file-earmark-plus me-1"></i>Add Report
+        </a>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-lg-8">
+        <div class="card border-0 shadow-sm mb-4">
+            <div class="card-header bg-white border-bottom">
+                <h6 class="mb-0"><i class="bi bi-info-circle me-2"></i>Order Information</h6>
+            </div>
+            <div class="card-body">
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label class="form-label text-muted">Patient</label>
+                        <p class="mb-0 fw-bold">{{ order.patient }}</p>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label text-muted">Doctor</label>
+                        <p class="mb-0">{{ order.doctor|default:"Not assigned" }}</p>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label text-muted">Ordered At</label>
+                        <p class="mb-0">{{ order.ordered_at|date:"M d, Y H:i" }}</p>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label text-muted">Completed At</label>
+                        <p class="mb-0">{{ order.completed_at|date:"M d, Y H:i"|default:"-" }}</p>
+                    </div>
+                    <div class="col-md-12">
+                        <label class="form-label text-muted">Tests Ordered</label>
+                        <div>
+                            {% for test in order.test_types.all %}
+                            <span class="badge bg-primary me-1 mb-1">{{ test.name }}</span>
+                            {% empty %}
+                            <span class="text-muted">No tests selected</span>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    {% if order.notes %}
+                    <div class="col-12">
+                        <label class="form-label text-muted">Notes</label>
+                        <p class="mb-0">{{ order.notes }}</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white border-bottom d-flex justify-content-between align-items-center">
+                <h6 class="mb-0"><i class="bi bi-file-earmark-medical me-2"></i>Lab Reports</h6>
+                <a href="{% url 'lab_report_create' order_pk=order.pk %}" class="btn btn-sm btn-outline-success">
+                    <i class="bi bi-plus-circle me-1"></i>Add Report
+                </a>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-card mb-0">
+                        <thead>
+                            <tr>
+                                <th>Test</th>
+                                <th>Result</th>
+                                <th>Reference</th>
+                                <th>Status</th>
+                                <th>Verified By</th>
+                                <th class="text-center">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for report in reports %}
+                            <tr>
+                                <td><span class="fw-bold">{{ report.test_type.name }}</span></td>
+                                <td>
+                                    {% if report.result_value %}{{ report.result_value }}{% endif %}
+                                    {% if report.result_text %}<br><small class="text-muted">{{ report.result_text|truncatewords:10 }}</small>{% endif %}
+                                    {% if not report.result_value and not report.result_text %}-{% endif %}
+                                </td>
+                                <td>{{ report.reference_range|default:"-" }}</td>
+                                <td>
+                                    {% if report.is_normal == True %}
+                                    <span class="badge bg-success">Normal</span>
+                                    {% elif report.is_normal == False %}
+                                    <span class="badge bg-danger">Abnormal</span>
+                                    {% else %}
+                                    <span class="badge bg-secondary">Pending</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if report.verified_by %}
+                                    <span class="text-success"><i class="bi bi-check-circle me-1"></i>{{ report.verified_by }}</span>
+                                    {% else %}
+                                    <span class="text-muted">Not verified</span>
+                                    {% endif %}
+                                </td>
+                                <td class="text-center">
+                                    {% if not report.verified_by %}
+                                    <form method="post" action="{% url 'lab_report_verify' report.pk %}" class="d-inline">
+                                        {% csrf_token %}
+                                        <button type="submit" class="btn btn-sm btn-outline-success" title="Verify">
+                                            <i class="bi bi-check-lg"></i>
+                                        </button>
+                                    </form>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="6" class="text-center py-4">
+                                    <i class="bi bi-file-earmark-x fs-1 text-muted d-block mb-2"></i>
+                                    <p class="text-muted mb-0">No reports added yet</p>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="card border-0 shadow-sm mb-4">
+            <div class="card-header bg-white border-bottom">
+                <h6 class="mb-0"><i class="bi bi-arrow-repeat me-2"></i>Update Status</h6>
+            </div>
+            <div class="card-body">
+                <form method="post">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="update_status">
+                    <div class="mb-3">
+                        <select name="new_status" class="form-select">
+                            {% for value, label in order.STATUS_CHOICES %}
+                            <option value="{{ value }}" {% if order.status == value %}selected{% endif %}>{{ label }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="bi bi-arrow-repeat me-1"></i>Update Status
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white border-bottom">
+                <h6 class="mb-0"><i class="bi bi-lightning me-2"></i>Quick Actions</h6>
+            </div>
+            <div class="card-body">
+                <a href="{% url 'lab_report_create' order_pk=order.pk %}" class="btn btn-success w-100 mb-2">
+                    <i class="bi bi-file-earmark-plus me-1"></i>Add Lab Report
+                </a>
+                <a href="{% url 'lab_reports' %}" class="btn btn-outline-info w-100">
+                    <i class="bi bi-file-earmark-medical me-1"></i>View All Reports
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

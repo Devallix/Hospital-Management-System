@@ -1,0 +1,84 @@
+{% extends 'admin_layout.html' %}
+
+{% block title %}Sell {{ medicine.name }} - Hospital HMS{% endblock %}
+
+{% block breadcrumb %}
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="{% url 'dashboard' %}">Dashboard</a></li>
+        <li class="breadcrumb-item"><a href="{% url 'medicine_list' %}">Pharmacy</a></li>
+        <li class="breadcrumb-item"><a href="{% url 'medicine_detail' medicine.pk %}">{{ medicine.name }}</a></li>
+        <li class="breadcrumb-item active">Sell</li>
+    </ol>
+</nav>
+{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h4 class="mb-0"><i class="bi bi-cart-plus me-2"></i>Sell {{ medicine.name }}</h4>
+    <a href="{% url 'medicine_detail' medicine.pk %}" class="btn btn-outline-secondary">
+        <i class="bi bi-arrow-left me-1"></i>Back
+    </a>
+</div>
+
+<div class="row">
+    <div class="col-lg-8">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white border-bottom">
+                <h6 class="mb-0"><i class="bi bi-receipt me-2"></i>Sale Details</h6>
+            </div>
+            <div class="card-body">
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label">Medicine</label>
+                            <input type="text" class="form-control" value="{{ medicine.name }}" readonly>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Unit Price</label>
+                            <input type="text" class="form-control" value="{{ medicine.price|floatformat:2 }}" readonly>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Patient (optional)</label>
+                            {{ form.patient }}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Quantity <span class="text-danger">*</span></label>
+                            {{ form.quantity }}
+                            <small class="text-muted">Available: {{ medicine.quantity_in_stock }}</small>
+                        </div>
+                    </div>
+                    <div class="mt-4">
+                        <button type="submit" class="btn btn-success">
+                            <i class="bi bi-check-circle me-1"></i>Record Sale
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white border-bottom">
+                <h6 class="mb-0"><i class="bi bi-calculator me-2"></i>Stock Info</h6>
+            </div>
+            <div class="card-body">
+                <div class="d-flex justify-content-between mb-2">
+                    <span>Current Stock:</span>
+                    <span class="fw-bold">{{ medicine.quantity_in_stock }}</span>
+                </div>
+                <div class="d-flex justify-content-between mb-2">
+                    <span>Reorder Level:</span>
+                    <span>{{ medicine.reorder_level }}</span>
+                </div>
+                <div class="d-flex justify-content-between">
+                    <span>Unit:</span>
+                    <span>{{ medicine.get_unit_display }}</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

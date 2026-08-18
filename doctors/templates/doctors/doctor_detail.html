@@ -1,0 +1,180 @@
+{% extends 'admin_layout.html' %}
+
+{% block title %}{{ doctor.full_name }} - Hospital HMS{% endblock %}
+
+{% block breadcrumb %}
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="{% url 'dashboard' %}">Dashboard</a></li>
+        <li class="breadcrumb-item"><a href="{% url 'doctor_list' %}">Doctors</a></li>
+        <li class="breadcrumb-item active">{{ doctor.full_name }}</li>
+    </ol>
+</nav>
+{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h4 class="mb-0">
+        <i class="bi bi-person-badge me-2"></i>{{ doctor.full_name }}
+    </h4>
+    <div class="d-flex gap-2">
+        <a href="{% url 'doctor_edit' doctor.pk %}" class="btn btn-primary">
+            <i class="bi bi-pencil me-1"></i>Edit
+        </a>
+        <a href="{% url 'doctor_delete' doctor.pk %}" class="btn btn-outline-danger">
+            <i class="bi bi-trash me-1"></i>Delete
+        </a>
+    </div>
+</div>
+
+<div class="row g-4">
+    <!-- Main Info -->
+    <div class="col-lg-8">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white py-3">
+                <h6 class="mb-0"><i class="bi bi-person me-2"></i>Professional Information</h6>
+            </div>
+            <div class="card-body">
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label class="text-muted small">Full Name</label>
+                        <p class="fw-semibold mb-0">{{ doctor.full_name }}</p>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="text-muted small">Email</label>
+                        <p class="fw-semibold mb-0">{{ doctor.user.email|default:"-" }}</p>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="text-muted small">Specialization</label>
+                        <p class="fw-semibold mb-0"><span class="badge bg-info">{{ doctor.specialization }}</span></p>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="text-muted small">Qualification</label>
+                        <p class="fw-semibold mb-0">{{ doctor.qualification|default:"-" }}</p>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="text-muted small">License Number</label>
+                        <p class="fw-semibold mb-0">{{ doctor.license_number|default:"-" }}</p>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="text-muted small">Experience</label>
+                        <p class="fw-semibold mb-0">{{ doctor.experience_years }} years</p>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="text-muted small">Consultation Fee</label>
+                        <p class="fw-semibold mb-0">${{ doctor.consultation_fee }}</p>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="text-muted small">Status</label>
+                        <p class="fw-semibold mb-0">
+                            {% if doctor.is_active %}
+                            <span class="badge bg-success">Active</span>
+                            {% else %}
+                            <span class="badge bg-secondary">Inactive</span>
+                            {% endif %}
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Bio -->
+        {% if doctor.bio %}
+        <div class="card border-0 shadow-sm mt-4">
+            <div class="card-header bg-white py-3">
+                <h6 class="mb-0"><i class="bi bi-card-text me-2"></i>Bio</h6>
+            </div>
+            <div class="card-body">
+                <p class="mb-0">{{ doctor.bio|linebreaksbr }}</p>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Recent Appointments -->
+        <div class="card border-0 shadow-sm mt-4">
+            <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+                <h6 class="mb-0"><i class="bi bi-calendar-check me-2"></i>Recent Appointments</h6>
+                <a href="{% url 'appointment_list' %}?doctor={{ doctor.pk }}" class="btn btn-sm btn-outline-primary">View All</a>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th>Patient</th>
+                            <th>Date</th>
+                            <th>Time</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for apt in appointments %}
+                        <tr>
+                            <td>
+                                <a href="{% url 'appointment_detail' apt.pk %}" class="text-decoration-none fw-semibold">{{ apt.patient.full_name }}</a>
+                            </td>
+                            <td>{{ apt.appointment_date|date:"M d, Y" }}</td>
+                            <td>{{ apt.appointment_time|time:"h:i A" }}</td>
+                            <td><span class="badge {{ apt.status_badge_class }}">{{ apt.get_status_display }}</span></td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="4" class="text-center py-3 text-muted">No appointments yet.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Sidebar -->
+    <div class="col-lg-4">
+        <!-- Department -->
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white py-3">
+                <h6 class="mb-0"><i class="bi bi-building me-2"></i>Department</h6>
+            </div>
+            <div class="card-body">
+                {% if doctor.department %}
+                <p class="fw-semibold mb-0">{{ doctor.department.name }}</p>
+                {% if doctor.department.description %}
+                <small class="text-muted">{{ doctor.department.description|truncatewords:20 }}</small>
+                {% endif %}
+                {% else %}
+                <p class="text-muted mb-0">No department assigned</p>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Availability -->
+        <div class="card border-0 shadow-sm mt-4">
+            <div class="card-header bg-white py-3">
+                <h6 class="mb-0"><i class="bi bi-clock me-2"></i>Availability</h6>
+            </div>
+            <div class="card-body">
+                <div class="mb-3">
+                    <label class="text-muted small">Available Days</label>
+                    <p class="fw-semibold mb-0">{{ doctor.available_days|default:"-" }}</p>
+                </div>
+                <div class="mb-3">
+                    <label class="text-muted small">Working Hours</label>
+                    <p class="fw-semibold mb-0">{{ doctor.available_from|time:"h:i A" }} - {{ doctor.available_to|time:"h:i A" }}</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Record Info -->
+        <div class="card border-0 shadow-sm mt-4">
+            <div class="card-header bg-white py-3">
+                <h6 class="mb-0"><i class="bi bi-info-circle me-2"></i>Record Info</h6>
+            </div>
+            <div class="card-body">
+                <div class="mb-0">
+                    <label class="text-muted small">Created</label>
+                    <p class="fw-semibold mb-0">{{ doctor.created_at|date:"M d, Y H:i" }}</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

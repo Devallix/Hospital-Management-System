@@ -1,0 +1,230 @@
+{% extends 'admin_layout.html' %}
+
+{% block title %}Invoice {{ bill.bill_number }} - Hospital HMS{% endblock %}
+
+{% block extra_css %}
+<style>
+    @media print {
+        .no-print {
+            display: none !important;
+        }
+        body {
+            background: white !important;
+        }
+        .main-content {
+            padding: 0 !important;
+            margin: 0 !important;
+        }
+        .container-fluid {
+            padding: 0 !important;
+        }
+        .card {
+            border: none !important;
+            box-shadow: none !important;
+        }
+    }
+    .invoice-container {
+        max-width: 800px;
+        margin: 0 auto;
+        background: white;
+        padding: 40px;
+    }
+    .invoice-header {
+        border-bottom: 3px solid #0d6efd;
+        padding-bottom: 20px;
+        margin-bottom: 30px;
+    }
+    .invoice-title {
+        font-size: 2rem;
+        font-weight: bold;
+        color: #0d6efd;
+    }
+    .invoice-details {
+        background: #f8f9fa;
+        padding: 20px;
+        border-radius: 8px;
+        margin-bottom: 30px;
+    }
+    .invoice-table th {
+        background: #0d6efd;
+        color: white;
+        padding: 12px;
+    }
+    .invoice-table td {
+        padding: 12px;
+        border-bottom: 1px solid #dee2e6;
+    }
+    .invoice-summary {
+        background: #f8f9fa;
+        padding: 20px;
+        border-radius: 8px;
+        margin-top: 30px;
+    }
+    .invoice-total {
+        font-size: 1.5rem;
+        font-weight: bold;
+        color: #0d6efd;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="no-print mb-4">
+    <div class="d-flex justify-content-between align-items-center">
+        <h4 class="mb-0"><i class="bi bi-printer me-2"></i>Invoice</h4>
+        <div class="btn-group">
+            <a href="{% url 'bill_detail' bill.pk %}" class="btn btn-outline-secondary">
+                <i class="bi bi-arrow-left me-1"></i>Back
+            </a>
+            <button onclick="window.print()" class="btn btn-primary">
+                <i class="bi bi-printer me-1"></i>Print Invoice
+            </button>
+        </div>
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm">
+    <div class="card-body">
+        <div class="invoice-container">
+            <!-- Header -->
+            <div class="invoice-header">
+                <div class="row">
+                    <div class="col-6">
+                        <h1 class="invoice-title">INVOICE</h1>
+                        <p class="text-muted mb-0">Hospital Management System</p>
+                    </div>
+                    <div class="col-6 text-end">
+                        <h4>{{ bill.bill_number }}</h4>
+                        <p class="mb-1"><strong>Date:</strong> {{ bill.created_at|date:"M d, Y" }}</p>
+                        <p class="mb-0"><strong>Status:</strong> 
+                            <span class="badge {{ bill.status_badge_class }}">{{ bill.get_status_display }}</span>
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Bill To & Ship To -->
+            <div class="row mb-4">
+                <div class="col-6">
+                    <h6 class="text-muted mb-2">Bill To:</h6>
+                    <p class="mb-1"><strong>{{ bill.patient.full_name }}</strong></p>
+                    <p class="mb-1">{{ bill.patient.phone }}</p>
+                    {% if bill.patient.email %}
+                    <p class="mb-1">{{ bill.patient.email }}</p>
+                    {% endif %}
+                    {% if bill.patient.address %}
+                    <p class="mb-0">{{ bill.patient.address }}</p>
+                    {% endif %}
+                </div>
+                <div class="col-6 text-end">
+                    {% if bill.patient.insurance_provider %}
+                    <h6 class="text-muted mb-2">Insurance:</h6>
+                    <p class="mb-1"><strong>{{ bill.patient.insurance_provider }}</strong></p>
+                    <p class="mb-0">ID: {{ bill.patient.insurance_id }}</p>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Items Table -->
+            <div class="table-responsive mb-4">
+                <table class="table invoice-table">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Description</th>
+                            <th class="text-center">Qty</th>
+                            <th class="text-end">Unit Price</th>
+                            <th class="text-end">Total</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in items %}
+                        <tr>
+                            <td>{{ forloop.counter }}</td>
+                            <td>{{ item.description }}</td>
+                            <td class="text-center">{{ item.quantity }}</td>
+                            <td class="text-end">{{ item.unit_price|floatformat:2 }}</td>
+                            <td class="text-end">{{ item.total|floatformat:2 }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Summary -->
+            <div class="row">
+                <div class="col-6">
+                    {% if bill.notes %}
+                    <h6 class="text-muted mb-2">Notes:</h6>
+                    <p>{{ bill.notes }}</p>
+                    {% endif %}
+                </div>
+                <div class="col-6">
+                    <div class="invoice-summary">
+                        <div class="d-flex justify-content-between mb-2">
+                            <span>Subtotal:</span>
+                            <span>{{ bill.total_amount|floatformat:2 }}</span>
+                        </div>
+                        <div class="d-flex justify-content-between mb-2">
+                            <span>Discount:</span>
+                            <span class="text-danger">-{{ bill.discount|floatformat:2 }}</span>
+                        </div>
+                        <div class="d-flex justify-content-between mb-2">
+                            <span>Tax:</span>
+                            <span>+{{ bill.tax|floatformat:2 }}</span>
+                        </div>
+                        <hr>
+                        <div class="d-flex justify-content-between mb-2">
+                            <strong>Net Amount:</strong>
+                            <strong class="invoice-total">{{ bill.net_amount|floatformat:2 }}</strong>
+                        </div>
+                        <div class="d-flex justify-content-between mb-2">
+                            <span class="text-success">Paid:</span>
+                            <span class="text-success">{{ bill.paid_amount|floatformat:2 }}</span>
+                        </div>
+                        <div class="d-flex justify-content-between">
+                            <span class="text-danger">Balance Due:</span>
+                            <span class="text-danger fw-bold">{{ bill.due_amount|floatformat:2 }}</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Payment History -->
+            {% if payments %}
+            <div class="mt-4">
+                <h6 class="text-muted mb-3">Payment History</h6>
+                <div class="table-responsive">
+                    <table class="table table-sm">
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Method</th>
+                                <th>Reference</th>
+                                <th class="text-end">Amount</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for payment in payments %}
+                            <tr>
+                                <td>{{ payment.payment_date|date:"M d, Y H:i" }}</td>
+                                <td>{{ payment.get_payment_method_display }}</td>
+                                <td>{{ payment.reference_number|default:"-" }}</td>
+                                <td class="text-end">{{ payment.amount|floatformat:2 }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Footer -->
+            <div class="text-center mt-4 pt-4 border-top">
+                <p class="text-muted mb-1">Thank you for your business!</p>
+                <p class="text-muted mb-0 small">This is a computer-generated invoice.</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

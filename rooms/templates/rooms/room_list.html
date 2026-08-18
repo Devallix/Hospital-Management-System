@@ -1,0 +1,241 @@
+{% extends 'admin_layout.html' %}
+
+{% block title %}Rooms - Hospital HMS{% endblock %}
+
+{% block breadcrumb %}
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="{% url 'dashboard' %}">Dashboard</a></li>
+        <li class="breadcrumb-item active">Rooms</li>
+    </ol>
+</nav>
+{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h4 class="mb-0"><i class="bi bi-door-open me-2"></i>Room Management</h4>
+    <div class="d-flex gap-2">
+        <a href="{% url 'floor_list' %}" class="btn btn-outline-secondary">
+            <i class="bi bi-layers me-1"></i>Floors
+        </a>
+        <a href="{% url 'bed_list' %}" class="btn btn-outline-secondary">
+            <i class="bi bi-bed me-1"></i>Beds
+        </a>
+        <a href="{% url 'room_create' %}" class="btn btn-primary">
+            <i class="bi bi-plus-circle me-1"></i>Add Room
+        </a>
+    </div>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-3">
+        <div class="card border-0 shadow-sm stat-card">
+            <div class="card-body">
+                <div class="d-flex align-items-center">
+                    <div class="bg-primary bg-opacity-10 text-primary rounded-3 p-3 me-3">
+                        <i class="bi bi-door-open fs-4"></i>
+                    </div>
+                    <div>
+                        <h6 class="text-muted mb-1">Total Rooms</h6>
+                        <h3 class="mb-0">{{ total_rooms }}</h3>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card border-0 shadow-sm stat-card">
+            <div class="card-body">
+                <div class="d-flex align-items-center">
+                    <div class="bg-success bg-opacity-10 text-success rounded-3 p-3 me-3">
+                        <i class="bi bi-check-circle fs-4"></i>
+                    </div>
+                    <div>
+                        <h6 class="text-muted mb-1">Available</h6>
+                        <h3 class="mb-0">{{ available_rooms }}</h3>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card border-0 shadow-sm stat-card">
+            <div class="card-body">
+                <div class="d-flex align-items-center">
+                    <div class="bg-danger bg-opacity-10 text-danger rounded-3 p-3 me-3">
+                        <i class="bi bi-person-check fs-4"></i>
+                    </div>
+                    <div>
+                        <h6 class="text-muted mb-1">Occupied</h6>
+                        <h3 class="mb-0">{{ occupied_rooms }}</h3>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card border-0 shadow-sm stat-card">
+            <div class="card-body">
+                <div class="d-flex align-items-center">
+                    <div class="bg-warning bg-opacity-10 text-warning rounded-3 p-3 me-3">
+                        <i class="bi bi-tools fs-4"></i>
+                    </div>
+                    <div>
+                        <h6 class="text-muted mb-1">Maintenance</h6>
+                        <h3 class="mb-0">{{ maintenance_rooms }}</h3>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm mb-4">
+    <div class="card-body py-3">
+        <form method="get" class="row g-2 align-items-end">
+            <div class="col-md-3">
+                <input type="text" name="q" class="form-control" placeholder="Search rooms..." value="{{ query }}">
+            </div>
+            <div class="col-md-2">
+                <select name="status" class="form-select">
+                    <option value="">All Status</option>
+                    {% for value, label in status_choices %}
+                    <option value="{{ value }}" {% if status_filter == value %}selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-2">
+                <select name="type" class="form-select">
+                    <option value="">All Types</option>
+                    {% for value, label in room_types %}
+                    <option value="{{ value }}" {% if type_filter == value %}selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-2">
+                <select name="floor" class="form-select">
+                    <option value="">All Floors</option>
+                    {% for floor in floors %}
+                    <option value="{{ floor.pk }}" {% if floor_filter == floor.pk|stringformat:"s" %}selected{% endif %}>Floor {{ floor.number }} - {{ floor.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-2">
+                <div class="btn-group w-100" role="group">
+                    <a href="?view=grid{% if query %}&q={{ query }}{% endif %}{% if status_filter %}&status={{ status_filter }}{% endif %}{% if type_filter %}&type={{ type_filter }}{% endif %}{% if floor_filter %}&floor={{ floor_filter }}{% endif %}" class="btn btn-outline-primary {% if view_mode == 'grid' %}active{% endif %}">
+                        <i class="bi bi-grid-3x3-gap"></i>
+                    </a>
+                    <a href="?view=list{% if query %}&q={{ query }}{% endif %}{% if status_filter %}&status={{ status_filter }}{% endif %}{% if type_filter %}&type={{ type_filter }}{% endif %}{% if floor_filter %}&floor={{ floor_filter }}{% endif %}" class="btn btn-outline-primary {% if view_mode == 'list' %}active{% endif %}">
+                        <i class="bi bi-list-ul"></i>
+                    </a>
+                </div>
+            </div>
+            <div class="col-md-1">
+                <button type="submit" class="btn btn-outline-primary w-100"><i class="bi bi-search"></i></button>
+            </div>
+        </form>
+    </div>
+</div>
+
+{% if view_mode == 'grid' %}
+<div class="row g-3">
+    {% for room in rooms %}
+    <div class="col-md-3 col-sm-6">
+        <a href="{% url 'room_detail' room.pk %}" class="text-decoration-none">
+            <div class="card border h-100 room-card shadow-sm">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-start mb-3">
+                        <div>
+                            <h5 class="card-title mb-1 fw-bold">{{ room.room_number }}</h5>
+                            <span class="badge {{ room.room_type_badge_class }}">{{ room.get_room_type_display }}</span>
+                        </div>
+                        <span class="badge {{ room.status_badge_class }}">{{ room.get_status_display }}</span>
+                    </div>
+                    <div class="mb-3">
+                        {% if room.floor %}
+                        <small class="text-muted"><i class="bi bi-layers me-1"></i>Floor {{ room.floor.number }} - {{ room.floor.name }}</small>
+                        {% endif %}
+                        {% if room.department %}
+                        <br><small class="text-muted"><i class="bi bi-building me-1"></i>{{ room.department.name }}</small>
+                        {% endif %}
+                    </div>
+                    <div class="d-flex justify-content-between align-items-center border-top pt-3">
+                        <div class="d-flex gap-3">
+                            <span class="small">
+                                <i class="bi bi-bed me-1 text-primary"></i>
+                                {{ room.current_occupancy }}/{{ room.bed_capacity }}
+                            </span>
+                            <span class="small">
+                                <i class="bi bi-currency-dollar me-1 text-success"></i>
+                                {{ room.daily_rate }}/day
+                            </span>
+                        </div>
+                        <span class="badge {% if room.available_beds > 0 %}bg-success{% else %}bg-danger{% endif %}">
+                            {{ room.available_beds }} free
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </a>
+    </div>
+    {% empty %}
+    <div class="col-12">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body text-center py-5">
+                <i class="bi bi-door-open fs-1 text-muted d-block mb-3"></i>
+                <h5 class="text-muted">No rooms found</h5>
+                <p class="text-muted">Try adjusting your filters or add a new room.</p>
+                <a href="{% url 'room_create' %}" class="btn btn-primary">
+                    <i class="bi bi-plus-circle me-1"></i>Add Room
+                </a>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="card border-0 shadow-sm">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead>
+                <tr>
+                    <th>Room</th>
+                    <th>Floor</th>
+                    <th>Type</th>
+                    <th>Capacity</th>
+                    <th>Rate</th>
+                    <th>Status</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for room in rooms %}
+                <tr>
+                    <td>
+                        <a href="{% url 'room_detail' room.pk %}" class="text-decoration-none fw-semibold">{{ room.room_number }}</a>
+                    </td>
+                    <td>{% if room.floor %}Floor {{ room.floor.number }}{% else %}-{% endif %}</td>
+                    <td><span class="badge {{ room.room_type_badge_class }}">{{ room.get_room_type_display }}</span></td>
+                    <td>{{ room.current_occupancy }}/{{ room.bed_capacity }}</td>
+                    <td>${{ room.daily_rate }}</td>
+                    <td><span class="badge {{ room.status_badge_class }}">{{ room.get_status_display }}</span></td>
+                    <td class="text-end">
+                        <a href="{% url 'room_edit' room.pk %}" class="btn btn-sm btn-outline-primary me-1" title="Edit">
+                            <i class="bi bi-pencil"></i>
+                        </a>
+                        <a href="{% url 'room_detail' room.pk %}" class="btn btn-sm btn-outline-info" title="Details">
+                            <i class="bi bi-eye"></i>
+                        </a>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="7" class="text-center py-4 text-muted">No rooms found.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

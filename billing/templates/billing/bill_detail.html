@@ -1,0 +1,215 @@
+{% extends 'admin_layout.html' %}
+
+{% block title %}Bill {{ bill.bill_number }} - Hospital HMS{% endblock %}
+
+{% block breadcrumb %}
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="{% url 'dashboard' %}">Dashboard</a></li>
+        <li class="breadcrumb-item"><a href="{% url 'bill_list' %}">Bills</a></li>
+        <li class="breadcrumb-item active">{{ bill.bill_number }}</li>
+    </ol>
+</nav>
+{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h4 class="mb-0">
+        <i class="bi bi-receipt me-2"></i>Bill {{ bill.bill_number }}
+        <span class="badge {{ bill.status_badge_class }} ms-2">{{ bill.get_status_display }}</span>
+    </h4>
+    <div class="btn-group">
+        <a href="{% url 'bill_list' %}" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left me-1"></i>Back
+        </a>
+        <a href="{% url 'bill_edit' bill.pk %}" class="btn btn-outline-warning">
+            <i class="bi bi-pencil me-1"></i>Edit
+        </a>
+        <a href="{% url 'bill_invoice' bill.pk %}" class="btn btn-outline-info">
+            <i class="bi bi-printer me-1"></i>Invoice
+        </a>
+        {% if bill.status != 'paid' %}
+        <a href="{% url 'bill_payment' bill.pk %}" class="btn btn-success">
+            <i class="bi bi-cash me-1"></i>Add Payment
+        </a>
+        {% endif %}
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-lg-8">
+        <!-- Bill Items -->
+        <div class="card border-0 shadow-sm mb-4">
+            <div class="card-header bg-white border-bottom">
+                <h6 class="mb-0"><i class="bi bi-list-ul me-2"></i>Bill Items</h6>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-card mb-0">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>Description</th>
+                                <th class="text-center">Qty</th>
+                                <th class="text-end">Unit Price</th>
+                                <th class="text-end">Total</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in items %}
+                            <tr>
+                                <td>{{ forloop.counter }}</td>
+                                <td>{{ item.description }}</td>
+                                <td class="text-center">{{ item.quantity }}</td>
+                                <td class="text-end">{{ item.unit_price|floatformat:2 }}</td>
+                                <td class="text-end">{{ item.total|floatformat:2 }}</td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="5" class="text-center py-3">No items</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Payment History -->
+        <div class="card border-0 shadow-sm mb-4">
+            <div class="card-header bg-white border-bottom">
+                <h6 class="mb-0"><i class="bi bi-clock-history me-2"></i>Payment History</h6>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-card mb-0">
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Method</th>
+                                <th>Reference</th>
+                                <th class="text-end">Amount</th>
+                                <th>Received By</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for payment in payments %}
+                            <tr>
+                                <td>{{ payment.payment_date|date:"M d, Y H:i" }}</td>
+                                <td><span class="badge bg-light text-dark">{{ payment.get_payment_method_display }}</span></td>
+                                <td>{{ payment.reference_number|default:"-" }}</td>
+                                <td class="text-end text-success fw-bold">{{ payment.amount|floatformat:2 }}</td>
+                                <td>{{ payment.received_by|default:"-" }}</td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="5" class="text-center py-3">No payments recorded</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <!-- Patient Info -->
+        <div class="card border-0 shadow-sm mb-4">
+            <div class="card-header bg-white border-bottom">
+                <h6 class="mb-0"><i class="bi bi-person me-2"></i>Patient Information</h6>
+            </div>
+            <div class="card-body">
+                <div class="d-flex align-items-center mb-3">
+                    <div class="bg-primary bg-opacity-10 rounded-circle p-3 me-3">
+                        <i class="bi bi-person text-primary fs-4"></i>
+                    </div>
+                    <div>
+                        <h6 class="mb-0">{{ bill.patient.full_name }}</h6>
+                        <small class="text-muted">{{ bill.patient.phone }}</small>
+                    </div>
+                </div>
+                {% if bill.patient.insurance_provider %}
+                <div class="mb-2">
+                    <small class="text-muted">Insurance:</small>
+                    <span class="d-block">{{ bill.patient.insurance_provider }}</span>
+                </div>
+                {% endif %}
+                {% if bill.appointment %}
+                <div class="mb-2">
+                    <small class="text-muted">Appointment:</small>
+                    <span class="d-block">{{ bill.appointment }}</span>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Amount Summary -->
+        <div class="card border-0 shadow-sm mb-4">
+            <div class="card-header bg-white border-bottom">
+                <h6 class="mb-0"><i class="bi bi-calculator me-2"></i>Amount Summary</h6>
+            </div>
+            <div class="card-body">
+                <div class="d-flex justify-content-between mb-2">
+                    <span>Subtotal:</span>
+                    <span>{{ bill.total_amount|floatformat:2 }}</span>
+                </div>
+                <div class="d-flex justify-content-between mb-2">
+                    <span>Discount:</span>
+                    <span class="text-danger">-{{ bill.discount|floatformat:2 }}</span>
+                </div>
+                <div class="d-flex justify-content-between mb-2">
+                    <span>Tax:</span>
+                    <span>+{{ bill.tax|floatformat:2 }}</span>
+                </div>
+                <hr>
+                <div class="d-flex justify-content-between mb-2">
+                    <strong>Net Amount:</strong>
+                    <strong>{{ bill.net_amount|floatformat:2 }}</strong>
+                </div>
+                <div class="d-flex justify-content-between mb-2">
+                    <span class="text-success">Paid:</span>
+                    <span class="text-success">{{ bill.paid_amount|floatformat:2 }}</span>
+                </div>
+                <div class="d-flex justify-content-between">
+                    <span class="text-danger">Due:</span>
+                    <span class="text-danger">{{ bill.due_amount|floatformat:2 }}</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Notes -->
+        {% if bill.notes %}
+        <div class="card border-0 shadow-sm mb-4">
+            <div class="card-header bg-white border-bottom">
+                <h6 class="mb-0"><i class="bi bi-sticky me-2"></i>Notes</h6>
+            </div>
+            <div class="card-body">
+                {{ bill.notes }}
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Bill Info -->
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white border-bottom">
+                <h6 class="mb-0"><i class="bi bi-info-circle me-2"></i>Bill Information</h6>
+            </div>
+            <div class="card-body">
+                <div class="mb-2">
+                    <small class="text-muted">Created By:</small>
+                    <span class="d-block">{{ bill.created_by|default:"-" }}</span>
+                </div>
+                <div class="mb-2">
+                    <small class="text-muted">Created At:</small>
+                    <span class="d-block">{{ bill.created_at|date:"M d, Y H:i" }}</span>
+                </div>
+                <div>
+                    <small class="text-muted">Last Updated:</small>
+                    <span class="d-block">{{ bill.updated_at|date:"M d, Y H:i" }}</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

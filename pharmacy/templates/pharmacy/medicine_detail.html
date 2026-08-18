@@ -1,0 +1,168 @@
+{% extends 'admin_layout.html' %}
+
+{% block title %}{{ medicine.name }} - Hospital HMS{% endblock %}
+
+{% block breadcrumb %}
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="{% url 'dashboard' %}">Dashboard</a></li>
+        <li class="breadcrumb-item"><a href="{% url 'medicine_list' %}">Pharmacy</a></li>
+        <li class="breadcrumb-item active">{{ medicine.name }}</li>
+    </ol>
+</nav>
+{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h4 class="mb-0">
+        <i class="bi bi-capsule me-2"></i>{{ medicine.name }}
+        {% if medicine.is_low_stock %}
+        <span class="badge bg-warning text-dark ms-2">Low Stock</span>
+        {% endif %}
+        {% if medicine.is_expired %}
+        <span class="badge bg-danger ms-2">Expired</span>
+        {% endif %}
+    </h4>
+    <div class="btn-group">
+        <a href="{% url 'medicine_list' %}" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left me-1"></i>Back
+        </a>
+        <a href="{% url 'medicine_edit' medicine.pk %}" class="btn btn-outline-warning">
+            <i class="bi bi-pencil me-1"></i>Edit
+        </a>
+        <a href="{% url 'medicine_sell' medicine.pk %}" class="btn btn-success">
+            <i class="bi bi-cart-plus me-1"></i>Sell
+        </a>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-lg-8">
+        <!-- Medicine Info -->
+        <div class="card border-0 shadow-sm mb-4">
+            <div class="card-header bg-white border-bottom">
+                <h6 class="mb-0"><i class="bi bi-info-circle me-2"></i>Medicine Information</h6>
+            </div>
+            <div class="card-body">
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label class="form-label text-muted">Name</label>
+                        <p class="mb-0 fw-bold">{{ medicine.name }}</p>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label text-muted">Generic Name</label>
+                        <p class="mb-0">{{ medicine.generic_name|default:"-" }}</p>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label text-muted">Category</label>
+                        <p class="mb-0">{{ medicine.category|default:"-" }}</p>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label text-muted">Manufacturer</label>
+                        <p class="mb-0">{{ medicine.manufacturer|default:"-" }}</p>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label text-muted">Batch Number</label>
+                        <p class="mb-0">{{ medicine.batch_number|default:"-" }}</p>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label text-muted">Unit</label>
+                        <p class="mb-0">{{ medicine.get_unit_display }}</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Recent Sales -->
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white border-bottom">
+                <h6 class="mb-0"><i class="bi bi-cart me-2"></i>Recent Sales</h6>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-card mb-0">
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Patient</th>
+                                <th class="text-center">Qty</th>
+                                <th class="text-end">Total</th>
+                                <th>Sold By</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for sale in sales %}
+                            <tr>
+                                <td>{{ sale.sold_at|date:"M d, Y H:i" }}</td>
+                                <td>{{ sale.patient|default:"Walk-in" }}</td>
+                                <td class="text-center">{{ sale.quantity }}</td>
+                                <td class="text-end">{{ sale.total_price|floatformat:2 }}</td>
+                                <td>{{ sale.sold_by|default:"-" }}</td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="5" class="text-center py-3">No sales recorded</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <!-- Stock Info -->
+        <div class="card border-0 shadow-sm mb-4">
+            <div class="card-header bg-white border-bottom">
+                <h6 class="mb-0"><i class="bi bi-box-seam me-2"></i>Stock Information</h6>
+            </div>
+            <div class="card-body">
+                <div class="text-center mb-4">
+                    <div class="bg-{% if medicine.is_low_stock %}warning{% elif medicine.quantity_in_stock == 0 %}danger{% else %}success{% endif %} bg-opacity-10 rounded-circle d-inline-flex p-4">
+                        <span class="fs-1 fw-bold text-{% if medicine.is_low_stock %}warning{% elif medicine.quantity_in_stock == 0 %}danger{% else %}success{% endif %}">
+                            {{ medicine.quantity_in_stock }}
+                        </span>
+                    </div>
+                    <p class="text-muted mt-2 mb-0">Units in Stock</p>
+                </div>
+                <div class="d-flex justify-content-between mb-2">
+                    <span>Reorder Level:</span>
+                    <span>{{ medicine.reorder_level }}</span>
+                </div>
+                <div class="d-flex justify-content-between mb-2">
+                    <span>Selling Price:</span>
+                    <strong>{{ medicine.price|floatformat:2 }}</strong>
+                </div>
+                <div class="d-flex justify-content-between mb-2">
+                    <span>Cost Price:</span>
+                    <span>{{ medicine.cost_price|floatformat:2 }}</span>
+                </div>
+                <div class="d-flex justify-content-between">
+                    <span>Expiry Date:</span>
+                    {% if medicine.is_expired %}
+                    <span class="text-danger">{{ medicine.expiry_date|date:"M d, Y" }}</span>
+                    {% else %}
+                    <span>{{ medicine.expiry_date|date:"M d, Y" }}</span>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white border-bottom">
+                <h6 class="mb-0"><i class="bi bi-lightning me-2"></i>Quick Actions</h6>
+            </div>
+            <div class="card-body">
+                <a href="{% url 'medicine_sell' medicine.pk %}" class="btn btn-success w-100 mb-2">
+                    <i class="bi bi-cart-plus me-1"></i>Sell Medicine
+                </a>
+                <a href="{% url 'medicine_edit' medicine.pk %}" class="btn btn-outline-warning w-100">
+                    <i class="bi bi-pencil me-1"></i>Edit Details
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

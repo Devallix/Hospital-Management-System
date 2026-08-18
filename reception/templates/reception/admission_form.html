@@ -1,0 +1,82 @@
+{% extends 'admin_layout.html' %}
+
+{% block title %}{{ title }} - Hospital HMS{% endblock %}
+
+{% block breadcrumb %}
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="{% url 'dashboard' %}">Dashboard</a></li>
+        <li class="breadcrumb-item"><a href="{% url 'reception_desk' %}">Reception</a></li>
+        <li class="breadcrumb-item"><a href="{% url 'admission_list' %}">Admissions</a></li>
+        <li class="breadcrumb-item active">{{ title }}</li>
+    </ol>
+</nav>
+{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h4 class="mb-0"><i class="bi bi-hospital me-2"></i>{{ title }}</h4>
+    <a href="{% url 'admission_list' %}" class="btn btn-outline-secondary">
+        <i class="bi bi-arrow-left me-1"></i>Back
+    </a>
+</div>
+
+<div class="row">
+    <div class="col-lg-8">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body">
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label">Patient <span class="text-danger">*</span></label>
+                            {{ form.patient }}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Admission Type</label>
+                            {{ form.admission_type }}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Room</label>
+                            {{ form.room }}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Admitting Doctor</label>
+                            {{ form.admitting_doctor }}
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label">Reason for Admission</label>
+                            {{ form.reason }}
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label">Notes</label>
+                            {{ form.notes }}
+                        </div>
+                        <div class="col-12">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="bi bi-check-circle me-1"></i>Create Admission
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white border-bottom">
+                <h6 class="mb-0"><i class="bi bi-info-circle me-2"></i>Tips</h6>
+            </div>
+            <div class="card-body">
+                <ul class="list-unstyled mb-0">
+                    <li class="mb-2"><i class="bi bi-check-circle text-success me-2"></i>Select the patient being admitted</li>
+                    <li class="mb-2"><i class="bi bi-check-circle text-success me-2"></i>Choose appropriate admission type</li>
+                    <li class="mb-2"><i class="bi bi-check-circle text-success me-2"></i>Assign a room if available</li>
+                    <li><i class="bi bi-check-circle text-success me-2"></i>Document the reason clearly</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

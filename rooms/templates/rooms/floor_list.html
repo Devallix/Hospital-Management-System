@@ -1,0 +1,150 @@
+{% extends 'admin_layout.html' %}
+
+{% block title %}Floors - Hospital HMS{% endblock %}
+
+{% block breadcrumb %}
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="{% url 'dashboard' %}">Dashboard</a></li>
+        <li class="breadcrumb-item"><a href="{% url 'room_list' %}">Rooms</a></li>
+        <li class="breadcrumb-item active">Floors</li>
+    </ol>
+</nav>
+{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h4 class="mb-0"><i class="bi bi-layers me-2"></i>Floor Management</h4>
+    <a href="{% url 'floor_create' %}" class="btn btn-primary">
+        <i class="bi bi-plus-circle me-1"></i>Add Floor
+    </a>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-3">
+        <div class="card border-0 shadow-sm stat-card">
+            <div class="card-body">
+                <div class="d-flex align-items-center">
+                    <div class="bg-primary bg-opacity-10 text-primary rounded-3 p-3 me-3">
+                        <i class="bi bi-layers fs-4"></i>
+                    </div>
+                    <div>
+                        <h6 class="text-muted mb-1">Total Floors</h6>
+                        <h3 class="mb-0">{{ total_floors }}</h3>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card border-0 shadow-sm stat-card">
+            <div class="card-body">
+                <div class="d-flex align-items-center">
+                    <div class="bg-info bg-opacity-10 text-info rounded-3 p-3 me-3">
+                        <i class="bi bi-door-open fs-4"></i>
+                    </div>
+                    <div>
+                        <h6 class="text-muted mb-1">Total Rooms</h6>
+                        <h3 class="mb-0">{{ total_rooms }}</h3>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card border-0 shadow-sm stat-card">
+            <div class="card-body">
+                <div class="d-flex align-items-center">
+                    <div class="bg-success bg-opacity-10 text-success rounded-3 p-3 me-3">
+                        <i class="bi bi-check-circle fs-4"></i>
+                    </div>
+                    <div>
+                        <h6 class="text-muted mb-1">Available</h6>
+                        <h3 class="mb-0">{{ available_rooms }}</h3>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card border-0 shadow-sm stat-card">
+            <div class="card-body">
+                <div class="d-flex align-items-center">
+                    <div class="bg-danger bg-opacity-10 text-danger rounded-3 p-3 me-3">
+                        <i class="bi bi-person-check fs-4"></i>
+                    </div>
+                    <div>
+                        <h6 class="text-muted mb-1">Occupied</h6>
+                        <h3 class="mb-0">{{ occupied_rooms }}</h3>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% for item in floor_data %}
+<div class="card border-0 shadow-sm mb-4">
+    <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+        <div>
+            <h5 class="mb-0">
+                <i class="bi bi-layers me-2 text-primary"></i>{{ item.floor.name }}
+                <span class="badge bg-secondary ms-2">Floor {{ item.floor.number }}</span>
+            </h5>
+            {% if item.floor.department %}
+            <small class="text-muted">{{ item.floor.department.name }}</small>
+            {% endif %}
+        </div>
+        <div class="d-flex gap-2 align-items-center">
+            <span class="badge bg-success">{{ item.available }} Available</span>
+            <span class="badge bg-danger">{{ item.occupied }} Occupied</span>
+            <span class="badge bg-secondary">{{ item.total_rooms }} Total</span>
+            <a href="{% url 'floor_edit' item.floor.pk %}" class="btn btn-sm btn-outline-primary" title="Edit">
+                <i class="bi bi-pencil"></i>
+            </a>
+        </div>
+    </div>
+    <div class="card-body">
+        {% if item.rooms %}
+        <div class="row g-3">
+            {% for room in item.rooms %}
+            <div class="col-md-3 col-sm-6">
+                <a href="{% url 'room_detail' room.pk %}" class="text-decoration-none">
+                    <div class="card border h-100 room-card">
+                        <div class="card-body text-center">
+                            <div class="d-flex justify-content-between align-items-start mb-2">
+                                <h6 class="card-title mb-0 fw-bold">{{ room.room_number }}</h6>
+                                <span class="badge {{ room.status_badge_class }}">{{ room.get_status_display }}</span>
+                            </div>
+                            <p class="text-muted small mb-2">{{ room.get_room_type_display }}</p>
+                            <div class="d-flex justify-content-center gap-3 small">
+                                <span><i class="bi bi-bed me-1"></i>{{ room.current_occupancy }}/{{ room.bed_capacity }}</span>
+                                <span><i class="bi bi-currency-dollar me-1"></i>{{ room.daily_rate }}</span>
+                            </div>
+                        </div>
+                    </div>
+                </a>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="text-center py-4 text-muted">
+            <i class="bi bi-door-open fs-1 d-block mb-2"></i>
+            <p>No rooms on this floor yet.</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% empty %}
+<div class="card border-0 shadow-sm">
+    <div class="card-body text-center py-5">
+        <i class="bi bi-layers fs-1 text-muted d-block mb-3"></i>
+        <h5 class="text-muted">No floors defined</h5>
+        <p class="text-muted">Add floors to organize your hospital rooms.</p>
+        <a href="{% url 'floor_create' %}" class="btn btn-primary">
+            <i class="bi bi-plus-circle me-1"></i>Add First Floor
+        </a>
+    </div>
+</div>
+{% endfor %}
+{% endblock %}

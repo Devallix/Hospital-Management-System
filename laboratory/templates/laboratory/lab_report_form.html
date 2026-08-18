@@ -1,0 +1,93 @@
+{% extends 'admin_layout.html' %}
+
+{% block title %}{{ title }} - Hospital HMS{% endblock %}
+
+{% block breadcrumb %}
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="{% url 'dashboard' %}">Dashboard</a></li>
+        <li class="breadcrumb-item"><a href="{% url 'lab_order_list' %}">Lab Orders</a></li>
+        <li class="breadcrumb-item active">{{ title }}</li>
+    </ol>
+</nav>
+{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h4 class="mb-0"><i class="bi bi-file-earmark-medical me-2"></i>{{ title }}</h4>
+    <a href="{% url 'lab_order_list' %}" class="btn btn-outline-secondary">
+        <i class="bi bi-arrow-left me-1"></i>Back
+    </a>
+</div>
+
+<div class="row">
+    <div class="col-lg-8">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body">
+                <form method="post" enctype="multipart/form-data">
+                    {% csrf_token %}
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label">Lab Order <span class="text-danger">*</span></label>
+                            {{ form.lab_order }}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Test Type <span class="text-danger">*</span></label>
+                            {{ form.test_type }}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Result Value</label>
+                            {{ form.result_value }}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Unit</label>
+                            {{ form.unit }}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Reference Range</label>
+                            {{ form.reference_range }}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Status</label>
+                            {{ form.is_normal }}
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label">Result Text / Notes</label>
+                            {{ form.result_text }}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Upload File</label>
+                            {{ form.file }}
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label">Additional Notes</label>
+                            {{ form.notes }}
+                        </div>
+                        <div class="col-12">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="bi bi-check-circle me-1"></i>Save Report
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white border-bottom">
+                <h6 class="mb-0"><i class="bi bi-info-circle me-2"></i>Tips</h6>
+            </div>
+            <div class="card-body">
+                <ul class="list-unstyled mb-0">
+                    <li class="mb-2"><i class="bi bi-check-circle text-success me-2"></i>Enter result value for numeric tests</li>
+                    <li class="mb-2"><i class="bi bi-check-circle text-success me-2"></i>Use result text for descriptive findings</li>
+                    <li class="mb-2"><i class="bi bi-check-circle text-success me-2"></i>Compare against reference range</li>
+                    <li><i class="bi bi-check-circle text-success me-2"></i>Upload supporting documents if needed</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

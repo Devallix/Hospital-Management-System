@@ -1,0 +1,180 @@
+{% extends 'admin_layout.html' %}
+
+{% block title %}Appointment #{{ appointment.pk }} - Hospital HMS{% endblock %}
+
+{% block breadcrumb %}
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="{% url 'dashboard' %}">Dashboard</a></li>
+        <li class="breadcrumb-item"><a href="{% url 'appointment_list' %}">Appointments</a></li>
+        <li class="breadcrumb-item active">Appointment #{{ appointment.pk }}</li>
+    </ol>
+</nav>
+{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h4 class="mb-0">
+        <i class="bi bi-calendar-check me-2"></i>Appointment #{{ appointment.pk }}
+        <span class="badge {{ appointment.status_badge_class }} ms-2">{{ appointment.get_status_display }}</span>
+    </h4>
+    <div class="d-flex gap-2">
+        <a href="{% url 'appointment_edit' appointment.pk %}" class="btn btn-primary">
+            <i class="bi bi-pencil me-1"></i>Edit
+        </a>
+        <a href="{% url 'appointment_delete' appointment.pk %}" class="btn btn-outline-danger">
+            <i class="bi bi-trash me-1"></i>Delete
+        </a>
+    </div>
+</div>
+
+<div class="row g-4">
+    <!-- Main Info -->
+    <div class="col-lg-8">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white py-3">
+                <h6 class="mb-0"><i class="bi bi-calendar3 me-2"></i>Appointment Information</h6>
+            </div>
+            <div class="card-body">
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label class="text-muted small">Patient</label>
+                        <p class="fw-semibold mb-0">
+                            <a href="{% url 'patient_detail' appointment.patient.pk %}" class="text-decoration-none">{{ appointment.patient.full_name }}</a>
+                        </p>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="text-muted small">Doctor</label>
+                        <p class="fw-semibold mb-0">
+                            <a href="{% url 'doctor_detail' appointment.doctor.pk %}" class="text-decoration-none">Dr. {{ appointment.doctor.user.get_full_name }}</a>
+                        </p>
+                        <small class="text-muted">{{ appointment.doctor.specialization }}</small>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="text-muted small">Date</label>
+                        <p class="fw-semibold mb-0">{{ appointment.appointment_date|date:"M d, Y" }}</p>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="text-muted small">Start Time</label>
+                        <p class="fw-semibold mb-0">{{ appointment.appointment_time|time:"h:i A" }}</p>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="text-muted small">End Time</label>
+                        <p class="fw-semibold mb-0">
+                            {% if appointment.end_time %}
+                            {{ appointment.end_time|time:"h:i A" }}
+                            {% else %}
+                            -
+                            {% endif %}
+                        </p>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="text-muted small">Status</label>
+                        <p class="fw-semibold mb-0"><span class="badge {{ appointment.status_badge_class }}">{{ appointment.get_status_display }}</span></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Reason -->
+        <div class="card border-0 shadow-sm mt-4">
+            <div class="card-header bg-white py-3">
+                <h6 class="mb-0"><i class="bi bi-card-text me-2"></i>Reason for Visit</h6>
+            </div>
+            <div class="card-body">
+                <p class="mb-0">{{ appointment.reason|default:"No reason provided."|linebreaksbr }}</p>
+            </div>
+        </div>
+
+        <!-- Notes -->
+        {% if appointment.notes %}
+        <div class="card border-0 shadow-sm mt-4">
+            <div class="card-header bg-white py-3">
+                <h6 class="mb-0"><i class="bi bi-journal-text me-2"></i>Notes</h6>
+            </div>
+            <div class="card-body">
+                <p class="mb-0">{{ appointment.notes|linebreaksbr }}</p>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Sidebar -->
+    <div class="col-lg-4">
+        <!-- Patient Card -->
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white py-3">
+                <h6 class="mb-0"><i class="bi bi-person me-2"></i>Patient Info</h6>
+            </div>
+            <div class="card-body">
+                <div class="d-flex align-items-center mb-3">
+                    <div class="bg-info text-white rounded-circle d-flex align-items-center justify-content-center me-3" style="width:48px;height:48px;font-size:16px;font-weight:600;">
+                        {{ appointment.patient.first_name.0 }}{{ appointment.patient.last_name.0 }}
+                    </div>
+                    <div>
+                        <h6 class="mb-0">{{ appointment.patient.full_name }}</h6>
+                        <small class="text-muted">Age: {{ appointment.patient.age }}</small>
+                    </div>
+                </div>
+                <div class="mb-2">
+                    <label class="text-muted small">Phone</label>
+                    <p class="fw-semibold mb-0">{{ appointment.patient.phone }}</p>
+                </div>
+                <div class="mb-0">
+                    <label class="text-muted small">Email</label>
+                    <p class="fw-semibold mb-0">{{ appointment.patient.email|default:"-" }}</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Doctor Card -->
+        <div class="card border-0 shadow-sm mt-4">
+            <div class="card-header bg-white py-3">
+                <h6 class="mb-0"><i class="bi bi-person-badge me-2"></i>Doctor Info</h6>
+            </div>
+            <div class="card-body">
+                <div class="d-flex align-items-center mb-3">
+                    <div class="bg-primary text-white rounded-circle d-flex align-items-center justify-content-center me-3" style="width:48px;height:48px;font-size:16px;font-weight:600;">
+                        {{ appointment.doctor.initials }}
+                    </div>
+                    <div>
+                        <h6 class="mb-0">Dr. {{ appointment.doctor.user.get_full_name }}</h6>
+                        <small class="text-muted">{{ appointment.doctor.specialization }}</small>
+                    </div>
+                </div>
+                {% if appointment.doctor.department %}
+                <div class="mb-2">
+                    <label class="text-muted small">Department</label>
+                    <p class="fw-semibold mb-0">{{ appointment.doctor.department.name }}</p>
+                </div>
+                {% endif %}
+                <div class="mb-0">
+                    <label class="text-muted small">Consultation Fee</label>
+                    <p class="fw-semibold mb-0">${{ appointment.doctor.consultation_fee }}</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Record Info -->
+        <div class="card border-0 shadow-sm mt-4">
+            <div class="card-header bg-white py-3">
+                <h6 class="mb-0"><i class="bi bi-info-circle me-2"></i>Record Info</h6>
+            </div>
+            <div class="card-body">
+                <div class="mb-3">
+                    <label class="text-muted small">Created</label>
+                    <p class="fw-semibold mb-0">{{ appointment.created_at|date:"M d, Y H:i" }}</p>
+                </div>
+                <div class="mb-3">
+                    <label class="text-muted small">Last Updated</label>
+                    <p class="fw-semibold mb-0">{{ appointment.updated_at|date:"M d, Y H:i" }}</p>
+                </div>
+                <div class="mb-0">
+                    <label class="text-muted small">Created By</label>
+                    <p class="fw-semibold mb-0">{{ appointment.created_by|default:"-" }}</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

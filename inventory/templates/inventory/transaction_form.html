@@ -1,0 +1,86 @@
+{% extends 'admin_layout.html' %}
+
+{% block title %}{{ title }} - Hospital HMS{% endblock %}
+
+{% block breadcrumb %}
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="{% url 'dashboard' %}">Dashboard</a></li>
+        <li class="breadcrumb-item"><a href="{% url 'inventory_list' %}">Inventory</a></li>
+        <li class="breadcrumb-item"><a href="{% url 'inventory_transactions' %}">Transactions</a></li>
+        <li class="breadcrumb-item active">{{ title }}</li>
+    </ol>
+</nav>
+{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h4 class="mb-0"><i class="bi bi-arrow-left-right me-2"></i>{{ title }}</h4>
+    <a href="{% url 'inventory_transactions' %}" class="btn btn-outline-secondary">
+        <i class="bi bi-arrow-left me-1"></i>Back
+    </a>
+</div>
+
+<div class="row">
+    <div class="col-lg-8">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body">
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label">Item <span class="text-danger">*</span></label>
+                            {{ form.item }}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Transaction Type <span class="text-danger">*</span></label>
+                            {{ form.transaction_type }}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Quantity <span class="text-danger">*</span></label>
+                            {{ form.quantity }}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Reference</label>
+                            {{ form.reference }}
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label">Notes</label>
+                            {{ form.notes }}
+                        </div>
+                        <div class="col-12">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="bi bi-check-circle me-1"></i>Record Transaction
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white border-bottom">
+                <h6 class="mb-0"><i class="bi bi-info-circle me-2"></i>Transaction Types</h6>
+            </div>
+            <div class="card-body">
+                <ul class="list-unstyled mb-0">
+                    <li class="mb-3">
+                        <span class="badge bg-success me-2">Stock In</span>
+                        <small class="text-muted">Increases item quantity</small>
+                    </li>
+                    <li class="mb-3">
+                        <span class="badge bg-danger me-2">Stock Out</span>
+                        <small class="text-muted">Decreases item quantity</small>
+                    </li>
+                    <li>
+                        <span class="badge bg-info me-2">Adjustment</span>
+                        <small class="text-muted">Sets quantity to exact value</small>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
