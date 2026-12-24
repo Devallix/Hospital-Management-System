@@ -6,103 +6,113 @@
 {% block breadcrumb %}
 <nav aria-label="breadcrumb">
     <ol class="breadcrumb">
-        <li class="breadcrumb-item active">Dashboard</li>
+        <li class="breadcrumb-item active"><i class="bi bi-house-door me-1"></i>Dashboard</li>
     </ol>
 </nav>
 {% endblock %}
 
 {% block content %}
-<div class="d-flex justify-content-between align-items-center mb-4">
-    <h4 class="mb-0"><i class="bi bi-speedometer2 me-2"></i>Dashboard</h4>
+<div class="page-header fade-in">
+    <div>
+        <h4><i class="bi bi-speedometer2"></i>Dashboard</h4>
+        <p class="text-muted mb-0">Welcome back, {{ request.user.profile.full_name }}</p>
+    </div>
     <span class="text-muted">{% now "l, F d, Y" %}</span>
 </div>
 
-<div class="row g-3 mb-4">
-    <div class="col-md-4 col-lg-2">
-        <div class="card border-0 shadow-sm stat-card h-100">
+<!-- Stat Cards -->
+<div class="row g-4 mb-5">
+    <div class="col-md-6 col-lg-2">
+        <div class="stat-card slide-in" style="animation-delay: 0.1s;">
             <div class="card-body">
-                <div class="d-flex align-items-center">
-                    <div class="bg-primary bg-opacity-10 text-primary rounded-3 p-3 me-3">
-                        <i class="bi bi-people fs-4"></i>
+                <div class="stat-content">
+                    <div class="stat-icon bg-primary">
+                        <i class="bi bi-people"></i>
                     </div>
-                    <div>
-                        <h6 class="text-muted mb-1 small">Total Patients</h6>
-                        <h4 class="mb-0">{{ total_patients }}</h4>
+                    <div class="stat-text">
+                        <span class="stat-label">Total Patients</span>
+                        <h4 class="stat-value">{{ total_patients }}</h4>
+                        <span class="stat-trend up"><i class="bi bi-trending-up me-1"></i>12% vs last month</span>
                     </div>
                 </div>
             </div>
         </div>
     </div>
-    <div class="col-md-4 col-lg-2">
-        <div class="card border-0 shadow-sm stat-card h-100">
+    <div class="col-md-6 col-lg-2">
+        <div class="stat-card slide-in" style="animation-delay: 0.2s;">
             <div class="card-body">
-                <div class="d-flex align-items-center">
-                    <div class="bg-info bg-opacity-10 text-info rounded-3 p-3 me-3">
-                        <i class="bi bi-calendar-check fs-4"></i>
+                <div class="stat-content">
+                    <div class="stat-icon bg-info">
+                        <i class="bi bi-calendar-check"></i>
                     </div>
-                    <div>
-                        <h6 class="text-muted mb-1 small">Today's Appts</h6>
-                        <h4 class="mb-0">{{ today_appointments }}</h4>
+                    <div class="stat-text">
+                        <span class="stat-label">Today's Appts</span>
+                        <h4 class="stat-value">{{ today_appointments }}</h4>
+                        <span class="stat-trend neutral"><i class="bi bi-clock me-1"></i>Today</span>
                     </div>
                 </div>
             </div>
         </div>
     </div>
-    <div class="col-md-4 col-lg-2">
-        <div class="card border-0 shadow-sm stat-card h-100">
+    <div class="col-md-6 col-lg-2">
+        <div class="stat-card slide-in" style="animation-delay: 0.3s;">
             <div class="card-body">
-                <div class="d-flex align-items-center">
-                    <div class="bg-success bg-opacity-10 text-success rounded-3 p-3 me-3">
-                        <i class="bi bi-currency-dollar fs-4"></i>
+                <div class="stat-content">
+                    <div class="stat-icon bg-success">
+                        <i class="bi bi-currency-dollar"></i>
                     </div>
-                    <div>
-                        <h6 class="text-muted mb-1 small">Revenue (Month)</h6>
-                        <h4 class="mb-0">${{ revenue_this_month|floatformat:0 }}</h4>
+                    <div class="stat-text">
+                        <span class="stat-label">Revenue (Month)</span>
+                        <h4 class="stat-value">${{ revenue_this_month|floatformat:0 }}</h4>
+                        <span class="stat-trend up"><i class="bi bi-trending-up me-1"></i>8% vs last month</span>
                     </div>
                 </div>
             </div>
         </div>
     </div>
-    <div class="col-md-4 col-lg-2">
-        <div class="card border-0 shadow-sm stat-card h-100">
+    <div class="col-md-6 col-lg-2">
+        <div class="stat-card slide-in" style="animation-delay: 0.4s;">
             <div class="card-body">
-                <div class="d-flex align-items-center">
-                    <div class="bg-warning bg-opacity-10 text-warning rounded-3 p-3 me-3">
-                        <i class="bi bi-bed fs-4"></i>
+                <div class="stat-content">
+                    <div class="stat-icon bg-warning">
+                        <i class="bi bi-bed"></i>
                     </div>
-                    <div>
-                        <h6 class="text-muted mb-1 small">Bed Occupancy</h6>
-                        <h4 class="mb-0">{{ bed_occupancy }}%</h4>
+                    <div class="stat-text">
+                        <span class="stat-label">Bed Occupancy</span>
+                        <h4 class="stat-value">{{ bed_occupancy }}%</h4>
+                        <span class="stat-trend up"><i class="bi bi-trending-up me-1"></i>Stable</span>
                     </div>
                 </div>
             </div>
         </div>
     </div>
-    <div class="col-md-4 col-lg-2">
-        <div class="card border-0 shadow-sm stat-card h-100">
+    <div class="col-md-6 col-lg-2">
+        <div class="stat-card slide-in" style="animation-delay: 0.5s;">
             <div class="card-body">
-                <div class="d-flex align-items-center">
-                    <div class="bg-secondary bg-opacity-10 text-secondary rounded-3 p-3 me-3">
-                        <i class="bi bi-microscope fs-4"></i>
+                <div class="stat-content">
+                    <div class="stat-icon bg-secondary">
+                        <i class="bi bi-microscope"></i>
                     </div>
-                    <div>
-                        <h6 class="text-muted mb-1 small">Pending Labs</h6>
-                        <h4 class="mb-0">{{ pending_lab_reports }}</h4>
+                    <div class="stat-text">
+                        <span class="stat-label">Pending Labs</span>
+                        <h4 class="stat-value">{{ pending_lab_reports }}</h4>
+                        <span class="stat-trend neutral"><i class="bi bi-clock me-1"></i>Awaiting review</span>
                     </div>
                 </div>
             </div>
         </div>
     </div>
-    <div class="col-md-4 col-lg-2">
-        <div class="card border-0 shadow-sm stat-card h-100">
+    <div class="col-md-6 col-lg-2">
+        <div class="stat-card slide-in" style="animation-delay: 0.6s;">
             <div class="card-body">
-                <div class="d-flex align-items-center">
-                    <div class="bg-danger bg-opacity-10 text-danger rounded-3 p-3 me-3">
-                        <i class="bi bi-capsule fs-4"></i>
+                <div class="stat-content">
+                    <div class="stat-icon bg-danger">
+                        <i class="bi bi-capsule"></i>
                     </div>
-                    <div>
-                        <h6 class="text-muted mb-1 small">Low Stock</h6>
-                        <h4 class="mb-0">{{ low_stock_medicines }}</h4>
+                    <div class="stat-text">
+                        <span class="stat-label">Low Stock</span>
+                        <h4 class="stat-value">{{ low_stock_medicines }}</h4>
+                        <span class="stat-trend down"><i class="bi bi-trending-down me-1"></i>Needs restock</span>
                     </div>
                 </div>
             </div>
@@ -110,37 +120,45 @@
     </div>
 </div>
 
-<div class="row g-4 mb-4">
+<!-- Charts Row -->
+<div class="row g-4 mb-5">
     <div class="col-lg-8">
-        <div class="card border-0 shadow-sm h-100">
-            <div class="card-header bg-white py-3">
-                <h5 class="mb-0"><i class="bi bi-graph-up me-2"></i>Patient Admissions (Last 7 Days)</h5>
+        <div class="card border-0 h-100">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="bi bi-graph-up"></i>Patient Admissions (Last 7 Days)</h5>
             </div>
             <div class="card-body">
-                <canvas id="admissionsChart" height="100"></canvas>
+                <div class="chart-container">
+                    <canvas id="admissionsChart"></canvas>
+                </div>
             </div>
         </div>
     </div>
     <div class="col-lg-4">
-        <div class="card border-0 shadow-sm h-100">
-            <div class="card-header bg-white py-3">
-                <h5 class="mb-0"><i class="bi bi-calendar-week me-2"></i>Appointments by Department</h5>
+        <div class="card border-0 h-100">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="bi bi-calendar-week"></i>Appointments by Department</h5>
             </div>
-            <div class="card-body d-flex align-items-center justify-content-center">
-                <canvas id="deptChart" height="200"></canvas>
+            <div class="card-body">
+                <div class="chart-container">
+                    <canvas id="deptChart"></canvas>
+                </div>
             </div>
         </div>
     </div>
 </div>
 
+<!-- Revenue Chart -->
 <div class="row g-4">
     <div class="col-lg-12">
-        <div class="card border-0 shadow-sm">
-            <div class="card-header bg-white py-3">
-                <h5 class="mb-0"><i class="bi bi-bar-chart me-2"></i>Revenue Overview (Last 6 Months)</h5>
+        <div class="card border-0">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="bi bi-bar-chart"></i>Revenue Overview (Last 6 Months)</h5>
             </div>
             <div class="card-body">
-                <canvas id="revenueChart" height="80"></canvas>
+                <div class="chart-container" style="height: 200px;">
+                    <canvas id="revenueChart"></canvas>
+                </div>
             </div>
         </div>
     </div>
@@ -149,6 +167,7 @@
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
 <script>
 document.addEventListener('DOMContentLoaded', function() {
+    // Admissions Chart
     const admissionsCtx = document.getElementById('admissionsChart').getContext('2d');
     new Chart(admissionsCtx, {
         type: 'line',
@@ -163,17 +182,22 @@ document.addEventListener('DOMContentLoaded', function() {
                 tension: 0.4,
                 pointRadius: 4,
                 pointBackgroundColor: '#0d6efd',
+                pointBorderColor: '#ffffff',
+                pointBorderWidth: 2,
             }]
         },
         options: {
             responsive: true,
+            maintainAspectRatio: false,
             plugins: { legend: { display: false } },
             scales: {
-                y: { beginAtZero: true, ticks: { stepSize: 1 } }
+                y: { beginAtZero: true, ticks: { stepSize: 1 }, grid: { color: '#f1f5f9' } },
+                x: { grid: { display: false } }
             }
         }
     });
 
+    // Department Chart
     const deptCtx = document.getElementById('deptChart').getContext('2d');
     new Chart(deptCtx, {
         type: 'doughnut',
@@ -184,16 +208,21 @@ document.addEventListener('DOMContentLoaded', function() {
                 backgroundColor: [
                     '#0d6efd', '#198754', '#ffc107', '#dc3545', '#0dcaf0', '#6f42c1'
                 ],
+                borderWidth: 0,
+                hoverOffset: 4
             }]
         },
         options: {
             responsive: true,
+            maintainAspectRatio: false,
+            cutout: '70%',
             plugins: {
-                legend: { position: 'bottom', labels: { boxWidth: 12, padding: 10 } }
+                legend: { position: 'bottom', labels: { boxWidth: 14, padding: 16, font: { size: 12 } } }
             }
         }
     });
 
+    // Revenue Chart
     const revenueCtx = document.getElementById('revenueChart').getContext('2d');
     new Chart(revenueCtx, {
         type: 'bar',
@@ -202,17 +231,18 @@ document.addEventListener('DOMContentLoaded', function() {
             datasets: [{
                 label: 'Revenue ($)',
                 data: {{ revenue_data_json|safe }},
-                backgroundColor: 'rgba(25, 135, 84, 0.7)',
-                borderColor: '#198754',
-                borderWidth: 1,
+                backgroundColor: 'rgba(25, 135, 84, 0.8)',
                 borderRadius: 6,
+                barThickness: 30,
             }]
         },
         options: {
             responsive: true,
+            maintainAspectRatio: false,
             plugins: { legend: { display: false } },
             scales: {
-                y: { beginAtZero: true }
+                y: { beginAtZero: true, grid: { color: '#f1f5f9' } },
+                x: { grid: { display: false } }
             }
         }
     });

@@ -1,14 +1,49 @@
 // Hospital Management System - Main JS
 
 document.addEventListener('DOMContentLoaded', function() {
-    // Sidebar Toggle
-    const sidebarToggle = document.getElementById('sidebarToggle');
     const sidebar = document.getElementById('sidebar');
+    const sidebarToggle = document.getElementById('sidebarToggle');
+    const sidebarToggleMobile = document.getElementById('sidebarToggleMobile');
+    const sidebarToggleBtn = document.getElementById('sidebarToggleBtn');
+    const toggleIcon = sidebarToggle ? sidebarToggle.querySelector('i') : null;
+    const toggleBtnIcon = sidebarToggleBtn ? sidebarToggleBtn.querySelector('i') : null;
+
+    // Toggle sidebar collapsed state (desktop)
+    function toggleSidebar() {
+        if (!sidebar) return;
+        const isCollapsed = sidebar.classList.toggle('collapsed');
+        // Update toggle icon
+        if (toggleIcon) {
+            toggleIcon.className = isCollapsed ? 'bi bi-chevron-right fs-5' : 'bi bi-chevron-left fs-5';
+        }
+        if (toggleBtnIcon) {
+            toggleBtnIcon.className = isCollapsed ? 'bi bi-chevron-right' : 'bi bi-chevron-left';
+        }
+    }
+
     if (sidebarToggle && sidebar) {
-        sidebarToggle.addEventListener('click', function() {
+        sidebarToggle.addEventListener('click', toggleSidebar);
+    }
+
+    if (sidebarToggleBtn && sidebar) {
+        sidebarToggleBtn.addEventListener('click', toggleSidebar);
+    }
+
+    // Mobile sidebar toggle (off-canvas)
+    if (sidebarToggleMobile && sidebar) {
+        sidebarToggleMobile.addEventListener('click', function() {
             sidebar.classList.toggle('show');
         });
     }
+
+    // Close mobile sidebar when clicking outside
+    document.addEventListener('click', function(e) {
+        if (sidebar && sidebar.classList.contains('show') &&
+            !sidebar.contains(e.target) &&
+            !sidebarToggleMobile.contains(e.target)) {
+            sidebar.classList.remove('show');
+        }
+    });
 
     // Auto-dismiss alerts after 5 seconds
     document.querySelectorAll('.alert-dismissible').forEach(function(alert) {

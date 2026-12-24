@@ -1,0 +1,30 @@
+Django Hospital Management System | Full-Stack Healthcare App — [Devallix]
+
+Discover a secure, HIPAA-conscious hospital management web application built with Django and Python. Features patient records, appointment scheduling, and role-based access. Hire a full-stack developer.
+
+A comprehensive, secure, and multi-tier Hospital Management System (HMS) built using Django (Python). Designed to streamline operations for medical institutions, this platform digitizes patient records, optimizes appointment scheduling, and manages role-based workflows for doctors, receptionists, patients, and administrators.
+
+
+Key Features & Functionality
+Role-Based Access Control (RBAC): Granular permissions ensuring strict separation of duties and data security across four core user roles: Admin, Doctor, Patient, and Receptionist.
+
+Patient Record & History Management: Digital health records tracking medical history, diagnoses, prescriptions, and lab reports with secure database architecture.
+
+Smart Appointment Scheduling: Automated booking system allowing patients to schedule visits, receive reminders, and enabling doctors to manage their daily availability calendar seamlessly.
+
+Prescription & Billing Modules: Streamlined generation of digital prescriptions and itemized billing invoices for consultations, treatments, and pharmacy items.
+
+Custom Admin & Analytics Dashboard: High-level system oversight providing metrics on daily patient volume, department load, and staff management.
+
+
+Tech Stack & Architecture
+Backend: Python, Django, Django ORM
+
+Database: PostgreSQL / MySQL (optimized for relational data integrity)
+
+Frontend: HTML5, CSS3, JavaScript, Bootstrap / Tailwind CSS
+
+Security & Deployment: Strict session management, password hashing, CSRF/XSS protection, Gunicorn, Nginx, and cloud hosting.
+
+Why It Matters / Client Benefit
+Building software for the healthcare sector requires an uncompromising focus on data security, organization, and ease of use. This project demonstrates my ability to architect complex relational databases, build secure multi-user environments, and deliver practical software solutions for specialized industries.
